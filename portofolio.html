@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Ubah judul dan deskripsi ini sesuai identitas Anda -->
+  <title>[Nama Lengkap] — [Profesi Anda]</title>
+  <meta name="description" content="Portofolio pribadi [Nama Lengkap], [Profesi Anda]." />
+
+  <!-- Font modern & mudah dibaca (memiliki fallback sistem jika offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!--
+    Jalankan lebih awal sebelum CSS dirender agar mode gelap/terang langsung sesuai
+    pilihan tersimpan atau pengaturan perangkat (tanpa kedipan warna).
+  -->
+  <script>
+    (function () {
+      try {
+        var tersimpan = localStorage.getItem('tema-portofolio');
+        var perangkatGelap = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var temaAwal = tersimpan || (perangkatGelap ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', temaAwal);
+      } catch (e) {
+        // Fallback aman jika localStorage tidak tersedia
+      }
+    })();
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. VARIABEL WARNA & TIPOGRAFI
+       Ganti warna aksen atau latar cukup dari blok :root dan [data-theme="dark"]
+       ===================================================================== */
+    :root {
+      /* Mode Terang — Putih Gading & Aksen Oranye Hangat */
+      --bg: #faf8f3;
+      --bg-alt: #f2efe7;
+      --surface: #ffffff;
+      --ink: #172030;
+      --ink-secondary: #434d5e;
+      --ink-muted: #667082;
+      --border: #e3ded2;
+      --border-strong: #cdc6b6;
+      --accent: #c85a17;
+      --accent-hover: #a8480e;
+      --accent-soft: #f9ebe1;
+      --on-accent: #ffffff;
+      --shadow-card: 0 10px 28px rgba(23, 32, 48, 0.06);
+      --nav-bg: rgba(250, 248, 243, 0.88);
+
+      /* Tipografi */
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Tata Letak & Transisi */
+      --container: 1080px;
+      --nav-height: 72px;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --theme-transition: background-color 0.32s ease, color 0.32s ease, border-color 0.32s ease;
+    }
+
+    [data-theme="dark"] {
+      /* Mode Gelap — Biru Gelap Elegan & Aksen Oranye Lembut */
+      --bg: #0f172a;
+      --bg-alt: #131d33;
+      --surface: #172238;
+      --ink: #f1f4f8;
+      --ink-secondary: #c1cad8;
+      --ink-muted: #8f9cb0;
+      --border: #25334d;
+      --border-strong: #374a6c;
+      --accent: #f08a4b;
+      --accent-hover: #f5a06b;
+      --accent-soft: rgba(240, 138, 75, 0.14);
+      --on-accent: #0f172a;
+      --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.28);
+      --nav-bg: rgba(15, 23, 42, 0.88);
+    }
+
+    /* =====================================================================
+       2. DASAR & RESET RINGKAS
+       ===================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      transition: var(--theme-transition);
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.7rem 1.1rem;
+      z-index: 200;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       3. NAVBAR (STICKY, HAMBURGER MOBILE, TOMBOL MODE MATAHARI/BULAN)
+       ===================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      background-color: var(--bg);
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: var(--theme-transition), border-color 0.25s ease;
+    }
+
+    .navbar.is-scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      position: relative;
+      padding: 0.3rem 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.is-active {
+      color: var(--ink);
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 2px;
+      background-color: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.24s var(--ease);
+    }
+
+    .nav-link.is-active::after,
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Tombol Mode Terang / Gelap */
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--theme-transition), border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Tampilkan ikon bulan saat mode terang (klik untuk ke gelap) dan matahari saat mode gelap */
+    .icon-sun {
+      display: none;
+    }
+
+    [data-theme="dark"] .icon-sun {
+      display: block;
+    }
+
+    [data-theme="dark"] .icon-moon {
+      display: none;
+    }
+
+    /* Tombol Hamburger (hanya tampil di HP) */
+    .hamburger-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      transition: var(--theme-transition), border-color 0.2s ease;
+    }
+
+    .hamburger-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .hamburger-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+    }
+
+    .icon-close {
+      display: none;
+    }
+
+    .hamburger-btn[aria-expanded="true"] .icon-menu {
+      display: none;
+    }
+
+    .hamburger-btn[aria-expanded="true"] .icon-close {
+      display: block;
+    }
+
+    /* Menu dropdown mobile */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      z-index: 95;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem 1.5rem;
+      box-shadow: var(--shadow-card);
+      transition: var(--theme-transition);
+    }
+
+    .mobile-menu.is-open {
+      display: block;
+    }
+
+    .mobile-menu ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-menu a {
+      display: block;
+      padding: 0.85rem 0;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s ease;
+    }
+
+    .mobile-menu li:last-child a {
+      border-bottom: none;
+    }
+
+    .mobile-menu a:hover,
+    .mobile-menu a.is-active {
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       4. TOMBOL & KOMPONEN UMUM
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.82rem 1.6rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ease);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .section {
+      padding: 6rem 0;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: var(--nav-height);
+      transition: var(--theme-transition);
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 3.25rem;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+    }
+
+    .section-eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1.5px;
+      background-color: var(--accent);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .section-subtitle {
+      margin: 0.9rem 0 0;
+      color: var(--ink-muted);
+      font-size: 1rem;
+    }
+
+    /* =====================================================================
+       5. HERO
+       ===================================================================== */
+    .hero {
+      padding: 6.5rem 0 6rem;
+      min-height: calc(82vh - var(--nav-height));
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-content {
+      max-width: 820px;
+    }
+
+    .hero-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(2.75rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.038em;
+      margin: 0 0 1.5rem;
+    }
+
+    .hero-value {
+      font-size: clamp(1.125rem, 2.2vw, 1.4rem);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+      margin: 0 0 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-audience {
+      margin: 2.75rem 0 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      max-width: 54ch;
+    }
+
+    /* =====================================================================
+       6. TENTANG SAYA (DENGAN SLOT FOTO)
+       ===================================================================== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 3.5rem 4.5rem;
+      align-items: start;
+    }
+
+    .photo-frame {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius);
+      background-color: var(--bg-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      transition: var(--theme-transition);
+    }
+
+    /* Jika sudah mengganti dengan tag <img>, foto otomatis memenuhi bingkai */
+    .photo-frame:has(img) {
+      padding: 0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .photo-placeholder-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.1rem;
+      color: var(--ink-muted);
+    }
+
+    .photo-placeholder-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+    }
+
+    .photo-placeholder-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin: 0 0 0.35rem;
+      color: var(--ink);
+    }
+
+    .photo-placeholder-note {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 24ch;
+    }
+
+    .about-copy p {
+      margin: 0 0 1.25rem;
+      color: var(--ink-secondary);
+      font-size: 1.03rem;
+      max-width: 60ch;
+    }
+
+    .about-facts {
+      margin: 2.25rem 0 0;
+      padding: 1.5rem 0 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 2rem;
+    }
+
+    .fact-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .fact-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       7. KEAHLIAN (5–8 ITEM, TANPA PERSENTASE PALSU)
+       ===================================================================== */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .skill-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: var(--theme-transition), transform 0.25s var(--ease), border-color 0.25s ease;
+    }
+
+    .skill-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .skill-index {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .skill-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .skill-note {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* =====================================================================
+       8. PROYEK UNGGULAN (3 KARTU)
+       ===================================================================== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.85rem;
+      display: flex;
+      flex-direction: column;
+      transition: var(--theme-transition), transform 0.28s var(--ease), border-color 0.25s ease, box-shadow 0.28s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .project-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .project-number {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .project-year {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.7rem;
+      line-height: 1.25;
+    }
+
+    .project-desc {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      margin: 0 0 1.4rem;
+      line-height: 1.62;
+    }
+
+    .project-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin: 0 0 1.75rem;
+      padding: 1rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .project-detail-row dt {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .project-detail-row dd {
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .project-link {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      align-self: flex-start;
+      transition: gap 0.2s ease, color 0.2s ease;
+    }
+
+    .project-link:hover {
+      gap: 0.7rem;
+      color: var(--accent-hover);
+    }
+
+    /* =====================================================================
+       9. PENGALAMAN & PENDIDIKAN (TIMELINE)
+       ===================================================================== */
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 2rem;
+      position: relative;
+      max-width: 780px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 10px;
+      bottom: 10px;
+      width: 1px;
+      background-color: var(--border-strong);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 2.75rem;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -2rem;
+      top: 8px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      border: 2.5px solid var(--accent);
+      transition: var(--theme-transition);
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.9rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .timeline-period {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .timeline-type {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .timeline-role {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0 0 0.25rem;
+    }
+
+    .timeline-org {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      margin: 0 0 0.75rem;
+      font-weight: 500;
+    }
+
+    .timeline-desc {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    /* =====================================================================
+       10. KONTAK
+       ===================================================================== */
+    .contact-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 3rem 4rem;
+      align-items: start;
+    }
+
+    .contact-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      margin: 0 0 1.25rem;
+    }
+
+    .contact-text {
+      color: var(--ink-secondary);
+      font-size: 1.03rem;
+      max-width: 48ch;
+      margin: 0 0 2rem;
+    }
+
+    .email-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem 1rem;
+    }
+
+    .email-address {
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      font-weight: 700;
+      color: var(--ink);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 2px;
+      transition: color 0.2s ease;
+      word-break: break-word;
+    }
+
+    .email-address:hover {
+      color: var(--accent);
+    }
+
+    .copy-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: var(--theme-transition), border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-btn.is-copied {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .contact-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-links li {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contact-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.15rem 0;
+      transition: padding-left 0.22s var(--ease), color 0.2s ease;
+    }
+
+    .contact-link-item:hover {
+      padding-left: 0.4rem;
+      color: var(--accent);
+    }
+
+    .contact-link-label {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .contact-link-handle {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* =====================================================================
+       11. FOOTER
+       ===================================================================== */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 2.5rem;
+      transition: var(--theme-transition);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner p {
+      margin: 0;
+    }
+
+    .back-top {
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .back-top:hover {
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       12. ANIMASI SCROLL HALUS
+       Hanya diaktifkan saat kelas .js-ready ditambahkan oleh JS agar konten
+       tetap terlihat jika JavaScript dimatikan.
+       ===================================================================== */
+    .js-ready [data-reveal] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+
+    .js-ready [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       13. RESPONSIF (TABLET & HP)
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .about-grid {
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 2.5rem;
+      }
+
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --nav-height: 64px;
+      }
+
+      .nav-menu {
+        display: none;
+      }
+
+      .hamburger-btn {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding: 4.5rem 0 4rem;
+        min-height: auto;
+      }
+
+      .section {
+        padding: 4.25rem 0;
+      }
+
+      .section-head {
+        margin-bottom: 2.5rem;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 2.25rem;
+      }
+
+      .photo-frame {
+        max-width: 300px;
+      }
+
+      .about-facts {
+        grid-template-columns: 1fr;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-panel {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+
+      .js-ready [data-reveal] {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
+
+  <!-- ===================================================================
+       NAVBAR
+       Ganti teks [Nama Lengkap] di bagian brand dengan nama Anda.
+       =================================================================== -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand" aria-label="Kembali ke atas">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Jibril Prabu Surya</span>
+      </a>
+
+      <div class="nav-right">
+        <nav aria-label="Navigasi utama">
+          <ul class="nav-menu">
+            <li><a href="#tentang" class="nav-link">Tentang</a></li>
+            <li><a href="#keahlian" class="nav-link">Keahlian</a></li>
+            <li><a href="#proyek" class="nav-link">Proyek</a></li>
+            <li><a href="#pengalaman" class="nav-link">Pengalaman</a></li>
+            <li><a href="#kontak" class="nav-link">Kontak</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-controls">
+          <!-- Tombol Mode Terang / Gelap (selalu terlihat di desktop & HP) -->
+          <button
+            type="button"
+            class="theme-btn"
+            id="theme-toggle"
+            aria-label="Ganti ke mode gelap"
+            title="Ganti tema warna"
+          >
+            <!-- Ikon Bulan (tampil saat mode terang) -->
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <!-- Ikon Matahari (tampil saat mode gelap) -->
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <line x1="12" y1="2" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="4.22" y1="4.22" x2="6.34" y2="6.34" />
+              <line x1="17.66" y1="17.66" x2="19.78" y2="19.78" />
+              <line x1="2" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="22" y2="12" />
+              <line x1="4.22" y1="19.78" x2="6.34" y2="17.66" />
+              <line x1="17.66" y1="6.34" x2="19.78" y2="4.22" />
+            </svg>
+          </button>
+
+          <!-- Tombol Hamburger (hanya tampil di HP) -->
+          <button
+            type="button"
+            class="hamburger-btn"
+            id="hamburger-btn"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu Mobile Dropdown -->
+  <div class="mobile-menu" id="mobile-menu" aria-label="Menu navigasi seluler">
+    <ul>
+      <li><a href="#tentang" class="mobile-nav-link">Tentang</a></li>
+      <li><a href="#keahlian" class="mobile-nav-link">Keahlian</a></li>
+      <li><a href="#proyek" class="mobile-nav-link">Proyek</a></li>
+      <li><a href="#pengalaman" class="mobile-nav-link">Pengalaman</a></li>
+      <li><a href="#kontak" class="mobile-nav-link">Kontak</a></li>
+    </ul>
+  </div>
+
+  <main id="konten-utama">
+    <!-- ===================================================================
+         1. HERO
+         Ubah nama, profesi, satu kalimat nilai jual, dan target pembaca.
+         =================================================================== -->
+    <section id="beranda" class="hero">
+      <div class="container">
+        <div class="hero-content" data-reveal>
+          <p class="hero-role">
+            <span>Developer And Programmer</span>
+          </p>
+
+          <h1 class="hero-name">Jibril Prabu Surya</h1>
+
+          <p class="hero-value">
+            Halo! Saya seorang Programmer dan Developer yang memiliki ketertarikan besar dalam dunia teknologi dan pengembangan perangkat lunak.
+
+            Saya senang mempelajari hal baru, membangun aplikasi, serta mengubah ide menjadi solusi digital yang bermanfaat. Bagi saya, setiap baris kode adalah langkah untuk menciptakan sesuatu yang lebih baik.
+
+            Terus belajar, terus berkembang, dan terus menciptakan inovasi.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#proyek" class="btn btn-primary">
+              Lihat Karya
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a href="#kontak" class="btn btn-secondary">Hubungi Saya</a>
+          </div>
+
+          <!-- Opsional: hapus paragraf ini jika tidak diperlukan -->
+          <!-- <p class="hero-audience">
+            Ditujukan untuk: [Target pembaca — mis. HRD, calon klien, atau dosen].
+          </p> -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. TENTANG SAYA (DENGAN SLOT FOTO)
+         Untuk menambahkan foto, hapus isi .photo-placeholder di dalam
+         .photo-frame lalu aktifkan tag <img> berikut:
+         <img src="foto-profil.jpg" alt="Foto [Nama Lengkap]" />
+         =================================================================== -->
+    <section id="tentang" class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-eyebrow">Tentang Saya</div>
+          <h2 class="section-title">Sekilas latar belakang dan cara kerja.</h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="photo-frame" data-reveal>
+            <img src="foto-profile.jpg" alt="Foto Jibril Prabu Surya" />
+            <div class="photo-placeholder-icon" aria-hidden="true">
+              <!-- <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c1.6-4 5-6 8-6s6.4 2 8 6" />
+              </svg> -->
+            </div>
+            <!-- <p class="photo-placeholder-title"></p> -->
+            <!-- <p class="photo-placeholder-note"> -->
+              <!-- Ganti blok ini dengan gambar rasio 4:5 (mis. 800×1000 px).
+            </p> -->
+          </div>
+
+          <div class="about-copy" data-reveal>
+            <p>
+              1.perkenalkan nama saya Jibril Prabu Surya, seorang Programmer dan Developer yang memiliki ketertarikan besar dalam dunia teknologi dan pengembangan perangkat lunak. Saya senang mempelajari hal baru, membangun aplikasi, serta mengubah ide menjadi solusi digital yang bermanfaat. Bagi saya, setiap baris kode adalah langkah untuk menciptakan sesuatu yang lebih baik.
+            </p>
+            <p>
+              2. Keahlian utama saya adalah dalam pengembangan perangkat lunak, terutama dengan menggunakan bahasa pemrograman Python dan JavaScript. Saya cenderung menggunakan pendekatan yang sistematis dan kolaboratif saat mengerjakan proyek atau berkolaborasi dengan tim.
+            </p>
+            <p>
+              3. Tujuan karier saya adalah untuk terus berkembang dalam bidang teknologi dan menjadi profesional yang handal dalam pengembangan perangkat lunak. Saya saat ini mencari peluang untuk berkontribusi dalam proyek-proyek yang menarik dan bermanfaat.
+            </p>
+
+            <dl class="about-facts">
+              <div>
+                <dt class="fact-label">Domisili</dt>
+                <dd class="fact-value">Situbondo, Indonesia</dd>
+              </div>
+              <div>
+                <dt class="fact-label">Fokus Utama</dt>
+                <dd class="fact-value">Pengembangan Perangkat Lunak</dd>
+              </div>
+              <div>
+                <dt class="fact-label">Pendidikan / Status</dt>
+                <dd class="fact-value">Mahasiswa / Freelancer</dd>
+              </div>
+              <div>
+                <dt class="fact-label">Ketersediaan</dt>
+                <dd class="fact-value">Tersedia untuk proyek dan kolaborasi</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. KEAHLIAN
+         Diisi 6 slot keahlian (Anda dapat menghapus 1 atau menambah hingga 8).
+         =================================================================== -->
+    <section id="keahlian" class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-eyebrow">Keahlian</div>
+          <h2 class="section-title">Kemampuan dan perangkat kerja utama.</h2>
+          <p class="section-subtitle">
+            saya memiliki kemampuan dalam pengembangan perangkat lunak, terutama dengan menggunakan bahasa pemrograman Python dan JavaScript. Saya juga terbiasa menggunakan berbagai alat pengembangan seperti Git, Docker, dan framework web seperti Django dan React.
+          </p>
+        </div>
+
+        <div class="skills-grid">
+          <article class="skill-card" data-reveal>
+            <span class="skill-index">01</span>
+            <h3 class="skill-name">Python</h3>
+            <p class="skill-note">Penguasaan dalam pengembangan aplikasi web dan analisis data.</p>
+          </article>
+
+          <article class="skill-card" data-reveal>
+            <span class="skill-index">02</span>
+            <h3 class="skill-name">JavaScript</h3>
+            <p class="skill-note">Penguasaan dalam pengembangan aplikasi web interaktif.</p>
+          </article>
+
+          <article class="skill-card" data-reveal>
+            <span class="skill-index">03</span>
+            <h3 class="skill-name">Git</h3>
+            <p class="skill-note">Penguasaan dalam pengelolaan versi dan kolaborasi tim.</p>
+          </article>
+
+          <article class="skill-card" data-reveal>
+            <span class="skill-index">04</span>
+            <h3 class="skill-name">CSS</h3>
+            <p class="skill-note">Penguasaan dalam desain dan pengembangan tampilan web.</p>
+          </article>
+
+          <article class="skill-card" data-reveal>
+            <span class="skill-index">05</span>
+            <h3 class="skill-name">C++</h3>
+            <p class="skill-note">Penguasaan dalam pemrograman berbasis objek dan pengembangan aplikasi.</p>
+          </article>
+
+          <article class="skill-card" data-reveal>
+            <span class="skill-index">06</span>
+            <h3 class="skill-name">Docker</h3>
+            <p class="skill-note">Penguasaan dalam kontenerisasi aplikasi dan deployment.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. PROYEK UNGGULAN (3 KARTU)
+         Setiap kartu memuat: judul, deskripsi, peran, hasil, dan link.
+         Ganti href="#" dengan tautan asli proyek Anda.
+         =================================================================== -->
+    <section id="proyek" class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-eyebrow">Proyek Unggulan</div>
+          <h2 class="section-title">Karya pilihan yang mencerminkan proses kerja.</h2>
+          <p class="section-subtitle">
+            sebuah proyek yang saya kerjakan mencerminkan kemampuan saya dalam mengembangkan solusi digital yang efektif dan inovatif. Setiap proyek memiliki tantangan unik, dan saya selalu berusaha untuk memberikan hasil terbaik melalui pendekatan kreatif dan teknis.
+          </p>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Proyek 1 -->
+          <article class="project-card" data-reveal>
+            <div class="project-top">
+              <span class="project-number">PROYEK 01</span>
+              <span class="project-year">[Tahun]</span>
+            </div>
+
+            <h3 class="project-title">[Judul Proyek 1]</h3>
+            <p class="project-desc">
+              [Deskripsi singkat tentang latar belakang proyek, masalah yang
+              diselesaikan, dan solusi yang dibuat.]
+            </p>
+
+            <dl class="project-details">
+              <div class="project-detail-row">
+                <dt>Peran</dt>
+                <dd>[Peran Anda dalam proyek ini]</dd>
+              </div>
+              <div class="project-detail-row">
+                <dt>Hasil</dt>
+                <dd>[Hasil konkret atau pembelajaran utama]</dd>
+              </div>
+            </dl>
+
+            <a href="#" class="project-link" target="_blank" rel="noreferrer">
+              [Link Proyek 1]
+              <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+
+          <!-- Proyek 2 -->
+          <article class="project-card" data-reveal>
+            <div class="project-top">
+              <span class="project-number">PROYEK 02</span>
+              <span class="project-year">[Tahun]</span>
+            </div>
+
+            <h3 class="project-title">[Judul Proyek 2]</h3>
+            <p class="project-desc">
+              [Deskripsi singkat tentang latar belakang proyek, masalah yang
+              diselesaikan, dan solusi yang dibuat.]
+            </p>
+
+            <dl class="project-details">
+              <div class="project-detail-row">
+                <dt>Peran</dt>
+                <dd>[Peran Anda dalam proyek ini]</dd>
+              </div>
+              <div class="project-detail-row">
+                <dt>Hasil</dt>
+                <dd>[Hasil konkret atau pembelajaran utama]</dd>
+              </div>
+            </dl>
+
+            <a href="#" class="project-link" target="_blank" rel="noreferrer">
+              [Link Proyek 2]
+              <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+
+          <!-- Proyek 3 -->
+          <article class="project-card" data-reveal>
+            <div class="project-top">
+              <span class="project-number">PROYEK 03</span>
+              <span class="project-year">[Tahun]</span>
+            </div>
+
+            <h3 class="project-title">[Judul Proyek 3]</h3>
+            <p class="project-desc">
+              [Deskripsi singkat tentang latar belakang proyek, masalah yang
+              diselesaikan, dan solusi yang dibuat.]
+            </p>
+
+            <dl class="project-details">
+              <div class="project-detail-row">
+                <dt>Peran</dt>
+                <dd>[Peran Anda dalam proyek ini]</dd>
+              </div>
+              <div class="project-detail-row">
+                <dt>Hasil</dt>
+                <dd>[Hasil konkret atau pembelajaran utama]</dd>
+              </div>
+            </dl>
+
+            <a href="#" class="project-link" target="_blank" rel="noreferrer">
+              [Link Proyek 3]
+              <span aria-hidden="true">↗</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. PENGALAMAN & PENDIDIKAN (TIMELINE)
+         Tambahkan atau kurangi elemen <li class="timeline-item"> sesuai riwayat.
+         =================================================================== -->
+    <section id="pengalaman" class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div class="section-eyebrow">Pengalaman</div>
+          <h2 class="section-title">Riwayat perjalanan dan pendidikan.</h2>
+        </div>
+
+        <ol class="timeline">
+          <li class="timeline-item" data-reveal>
+            <div class="timeline-meta">
+              <span class="timeline-period">sekarang</span>
+              <span class="timeline-type">Pengalaman</span>
+            </div>
+            <h3 class="timeline-role">Seorang Developer</h3>
+            <p class="timeline-org">[Nama Perusahaan / Organisasi / Klien]</p>
+            <p class="timeline-desc">
+              Saya saat ini bekerja sebagai seorang Developer di PMII, di mana saya terlibat dalam pengembangan aplikasi web dan perangkat lunak. Pekerjaan ini memungkinkan saya untuk terus mengasah keterampilan teknis saya, berkolaborasi dengan tim yang berbakat, dan berkontribusi pada proyek-proyek yang berdampak.
+            </p>
+          </li>
+
+          <li class="timeline-item" data-reveal>
+            <div class="timeline-meta">
+              <span class="timeline-period">10-2025</span>
+              <span class="timeline-type">Pengalaman</span>
+            </div>
+            <h3 class="timeline-role">Developer</h3>
+            <p class="timeline-org">DPM (dewan perwakilan mahasiswa)</p>
+            <p class="timeline-desc">
+              menguatkan kemampuan saya dalam pengembangan perangkat lunak, terutama dalam pengembangan aplikasi web dan kolaborasi tim. Saya terlibat dalam proyek-proyek yang menantang, yang memungkinkan saya untuk menerapkan pengetahuan teknis saya dan belajar dari pengalaman praktis.
+            </p>
+          </li>
+
+          <li class="timeline-item" data-reveal>
+            <div class="timeline-meta">
+              <span class="timeline-period">2025 — 2026</span>
+              <span class="timeline-type">Pendidikan</span>
+            </div>
+            <h3 class="timeline-role">S1 Teknik Informatika</h3>
+            <p class="timeline-org">UNUJA</p>
+            <p class="timeline-desc">
+              Saya menempuh pendidikan S1 Teknik Informatika di UNUJA, di mana saya memperoleh dasar-dasar yang kuat dalam ilmu komputer, pemrograman, dan pengembangan perangkat lunak. Pendidikan ini memberikan saya landasan teoritis dan praktis yang penting untuk karier saya sebagai seorang Developer.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. KONTAK
+         Ganti alamat email, atribut data-email, dan seluruh tautan sosial.
+         =================================================================== -->
+    <section id="kontak" class="section">
+      <div class="container">
+        <div class="contact-panel">
+          <div data-reveal>
+            <div class="section-eyebrow">Kontak</div>
+            <h2 class="contact-heading">Mari berdiskusi lebih lanjut.</h2>
+            <p class="contact-text">
+              Jika Anda tertarik untuk bekerja sama, berdiskusi tentang proyek, atau sekadar ingin mengobrol tentang teknologi, jangan ragu untuk menghubungi saya melalui email atau media sosial. Saya selalu terbuka untuk peluang baru dan kolaborasi yang menarik.
+            </p>
+
+            <div class="email-row">
+              <a href="mailto:email@domain.com" class="email-address">
+                jibrilplurs@gmail.com
+              </a>
+              <button
+                type="button"
+                class="copy-btn"
+                id="copy-email-btn"
+                data-email="jibrilplurs@gmail.com"
+              >
+                Salin email
+              </button>
+            </div>
+          </div>
+
+          <ul class="contact-links" data-reveal>
+            <li>
+              <!-- <a href="#" class="contact-link-item" target="_blank" rel="noreferrer">
+                <span class="contact-link-label">LinkedIn</span>
+                <span class="contact-link-handle">[linkedin.com/in/username] ↗</span>
+              </a> -->
+            </li>
+            <li>
+              <a href="#" class="contact-link-item" target="_blank" rel="noreferrer">
+                <span class="contact-link-label">GitHub</span>
+                <span class="contact-link-handle">Jibril Prabu Surya (jibril25827)</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="contact-link-item" target="_blank" rel="noreferrer">
+                <span class="contact-link-label">Instagram</span>
+                <span class="contact-link-handle">jbrlzzx</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© <span id="year">2026</span> Jibril Prabu Surya</p>
+      <a href="#beranda" class="back-top">Kembali ke atas ↑</a>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT — TEMA, MENU HAMBURGER, NAVIGASI AKTIF, SCROLL & SALIN
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Tandai dokumen siap menjalankan animasi scroll halus
+      document.documentElement.classList.add('js-ready');
+
+      // Perbarui tahun di footer secara otomatis
+      var yearEl = document.getElementById('year');
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // -------------------------------------------------------------------
+      // 1. Mode Terang / Gelap (ingat pilihan & ikuti preferensi perangkat)
+      // -------------------------------------------------------------------
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var STORAGE_KEY = 'tema-portofolio';
+      var mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function terapkanLabelTema(tema) {
+        if (!themeBtn) return;
+        var label = tema === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+        themeBtn.setAttribute('aria-label', label);
+        themeBtn.setAttribute('title', label);
+      }
+
+      terapkanLabelTema(root.getAttribute('data-theme') || 'light');
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var temaSekarang = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          var temaBaru = temaSekarang === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', temaBaru);
+          terapkanLabelTema(temaBaru);
+          try {
+            localStorage.setItem(STORAGE_KEY, temaBaru);
+          } catch (e) {
+            // Abaikan jika penyimpanan lokal dibatasi browser
+          }
+        });
+      }
+
+      // Jika pengguna belum memilih manual, ikuti perubahan mode perangkat secara langsung
+      if (typeof mediaDark.addEventListener === 'function') {
+        mediaDark.addEventListener('change', function (event) {
+          try {
+            if (localStorage.getItem(STORAGE_KEY)) return;
+          } catch (e) {}
+          var temaPerangkat = event.matches ? 'dark' : 'light';
+          root.setAttribute('data-theme', temaPerangkat);
+          terapkanLabelTema(temaPerangkat);
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 2. Menu Hamburger untuk Mobile
+      // -------------------------------------------------------------------
+      var hamburgerBtn = document.getElementById('hamburger-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var mobileLinks = Array.prototype.slice.call(document.querySelectorAll('.mobile-nav-link'));
+
+      function setMenuTerbuka(terbuka) {
+        if (!hamburgerBtn || !mobileMenu) return;
+        hamburgerBtn.setAttribute('aria-expanded', String(terbuka));
+        hamburgerBtn.setAttribute(
+          'aria-label',
+          terbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'
+        );
+        mobileMenu.classList.toggle('is-open', terbuka);
+      }
+
+      if (hamburgerBtn && mobileMenu) {
+        hamburgerBtn.addEventListener('click', function () {
+          var sedangTerbuka = hamburgerBtn.getAttribute('aria-expanded') === 'true';
+          setMenuTerbuka(!sedangTerbuka);
+        });
+
+        mobileLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            setMenuTerbuka(false);
+          });
+        });
+
+        // Tutup menu saat menekan Escape
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            setMenuTerbuka(false);
+          }
+        });
+
+        // Tutup menu saat layar diperlebar ke ukuran desktop
+        window.addEventListener('resize', function () {
+          if (window.innerWidth > 768) {
+            setMenuTerbuka(false);
+          }
+        });
+
+        // Tutup menu jika pengguna mengklik di luar navbar dan menu mobile
+        document.addEventListener('click', function (event) {
+          if (hamburgerBtn.getAttribute('aria-expanded') !== 'true') return;
+          if (!mobileMenu.contains(event.target) && !hamburgerBtn.contains(event.target)) {
+            setMenuTerbuka(false);
+          }
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 3. Garis Bawah Navbar saat Di-scroll & Penanda Menu Aktif
+      // -------------------------------------------------------------------
+      var navbar = document.getElementById('navbar');
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
+      var semuaLinkNav = navLinks.concat(mobileLinks);
+      var bagianHalaman = navLinks
+        .map(function (link) {
+          return document.querySelector(link.getAttribute('href'));
+        })
+        .filter(Boolean);
+
+      function perbaruiNavbar() {
+        if (!navbar) return;
+        navbar.classList.toggle('is-scrolled', window.scrollY > 10);
+      }
+
+      window.addEventListener('scroll', perbaruiNavbar, { passive: true });
+      perbaruiNavbar();
+
+      if ('IntersectionObserver' in window && bagianHalaman.length > 0) {
+        var navObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var idAktif = '#' + entry.target.id;
+              semuaLinkNav.forEach(function (link) {
+                link.classList.toggle('is-active', link.getAttribute('href') === idAktif);
+              });
+            });
+          },
+          { rootMargin: '-32% 0px -58% 0px', threshold: 0 }
+        );
+
+        bagianHalaman.forEach(function (section) {
+          navObserver.observe(section);
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 4. Animasi Muncul Halus saat Di-scroll
+      // -------------------------------------------------------------------
+      var elemenReveal = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+
+      if ('IntersectionObserver' in window) {
+        var revealObserver = new IntersectionObserver(
+          function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+        );
+
+        elemenReveal.forEach(function (el) {
+          revealObserver.observe(el);
+        });
+      } else {
+        // Fallback jika browser tidak mendukung IntersectionObserver
+        elemenReveal.forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 5. Tombol Salin Email
+      // -------------------------------------------------------------------
+      var copyBtn = document.getElementById('copy-email-btn');
+      if (copyBtn) {
+        var teksAsli = copyBtn.textContent.trim();
+        var timerSalin;
+
+        copyBtn.addEventListener('click', function () {
+          var email = copyBtn.getAttribute('data-email') || '';
+
+          function tampilkanStatus(berhasil) {
+            clearTimeout(timerSalin);
+            copyBtn.textContent = berhasil ? 'Tersalin!' : email;
+            copyBtn.classList.toggle('is-copied', berhasil);
+            timerSalin = setTimeout(function () {
+              copyBtn.textContent = teksAsli;
+              copyBtn.classList.remove('is-copied');
+            }, 2200);
+          }
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard
+              .writeText(email)
+              .then(function () {
+                tampilkanStatus(true);
+              })
+              .catch(function () {
+                salinFallback(email, tampilkanStatus);
+              });
+          } else {
+            salinFallback(email, tampilkanStatus);
+          }
+        });
+      }
+
+      function salinFallback(teks, callback) {
+        var inputSementara = document.createElement('textarea');
+        inputSementara.value = teks;
+        inputSementara.setAttribute('readonly', '');
+        inputSementara.style.position = 'fixed';
+        inputSementara.style.opacity = '0';
+        document.body.appendChild(inputSementara);
+        inputSementara.select();
+        var sukses = false;
+        try {
+          sukses = document.execCommand('copy');
+        } catch (e) {
+          sukses = false;
+        }
+        document.body.removeChild(inputSementara);
+        callback(sukses);
+      }
+    })();
+  </script>
+</body>
+</html>
